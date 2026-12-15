@@ -5,6 +5,12 @@
 #include <unistd.h>
 #include <pthread.h>
 
+typedef struct {
+    char accID[7];
+    int withDepo; // 1 for Withdrawl, 2 for Deposit
+    float USD;
+} Record;
+
 static void printResults(int audFD, const char *accID, int withDepo, float USD) {
     const char *actionType;
     if (withDepo == 1) {
@@ -28,27 +34,27 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    char accountIDBuffer[7];
+    Record transaction = {0};
     if (strlen(argv[2]) != 6) {
         fprintf(stderr, "account ID must be six characters long\n");
         close(fileDesc);
         return 1;
     }
-    snprintf(accountIDBuffer, sizeof(accountIDBuffer), "%s", argv[2]);
+    snprintf(transaction.accID, sizeof(transaction.accID), "%s", argv[2]);
 
-    int actionType;
+
     if (strcmp(argv[3], "Withdrawl") == 0) {
-        actionType = 1;
+       transaction.withDepo = 1;
     } else if (strcmp(argv[3], "Deposit") == 0) {
-        actionType = 2;
+        transaction.withDepo = 2;
     } else {
         fprintf(stderr, "account action must be a wWthdrawl or Deposit\n");
         close(fileDesc);
         return 1;
     }
 
-    float amountUSD = atof(argv[4]);
-    printResults(fileDesc, accountIDBuffer, actionType, amountUSD);
+    transaction.USD = atof(argv[4]);
+    printResults(fileDesc, transaction.accID, transaction.withDepo, transaction.USD);
 
     close(fileDesc);
     return 0;

@@ -1,17 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <pthread.h>
 
 typedef struct {
     char accID[7];
-    int withDepo; // 1 for Withdrawl, 2 for Deposit
+    int actionType; // 1 for Withdrawl, 2 for Deposit
     float USD;
 } Record;
 
-static void printResults(int audFD, const char *accID, int withDepo, float USD) {
+static void printResults(int audFD, const char *accID, int withDepo, float USD, off_t offset) {
     const char *actionType;
     if (withDepo == 1) {
         actionType = "Withdrawl";
@@ -19,7 +20,18 @@ static void printResults(int audFD, const char *accID, int withDepo, float USD) 
     else {
         actionType = "Deposit";
     }
-    printf("Audit Log: %d\nAccount ID: %s\nAction Type: %s\nDollar Amount: $%.2f\n", audFD, accID, actionType, USD);
+    printf("Audit Log: %d\nAccount ID: %s\nAction Type: %s\nDollar Amount: $%.2f\nRecord Offset: %lld\n", audFD, accID, actionType, USD, (long long)offset);
+}
+
+static off_t log_append(int fd, Record record){
+    off_t offset = lseek(fd, 0, SEEK_END);
+
+    if (offset == -1) {
+        perror("lseek");
+        return -1;
+    }
+
+    return offset;
 }
 
 int main(int argc, char *argv[]) {
@@ -44,9 +56,9 @@ int main(int argc, char *argv[]) {
 
 
     if (strcmp(argv[3], "Withdrawl") == 0) {
-       transaction.withDepo = 1;
+       transaction.actionType = 1;
     } else if (strcmp(argv[3], "Deposit") == 0) {
-        transaction.withDepo = 2;
+        transaction.actionType = 2;
     } else {
         fprintf(stderr, "account action must be a wWthdrawl or Deposit\n");
         close(fileDesc);
@@ -54,7 +66,14 @@ int main(int argc, char *argv[]) {
     }
 
     transaction.USD = atof(argv[4]);
-    printResults(fileDesc, transaction.accID, transaction.withDepo, transaction.USD);
+    off_t offset = log_append(fileDesc, transaction);
+
+    if (offset == -1) {
+        close(fileDesc);
+        return 1;
+    }
+
+    printResults(fileDesc, transaction.accID, transaction.actionType, transaction.USD, offset);
 
     close(fileDesc);
     return 0;

@@ -23,6 +23,24 @@ static void printResults(int audFD, const char *accID, int withDepo, float USD, 
     printf("Audit Log: %d\nAccount ID: %s\nAction Type: %s\nDollar Amount: $%.2f\nRecord Offset: %lld\n", audFD, accID, actionType, USD, (long long)offset);
 }
 
+// Function to write all bytes to a file descriptor
+static int writeFull(int fd, const void *buffer, size_t size) {
+    size_t total = 0;
+
+    while (total < size) {
+        ssize_t written = write(fd, (const char *)buffer + total, size - total);
+
+        if (written <= 0) {
+            return -1;
+        }
+
+        total += written;
+    }
+
+    return 0;
+}
+
+// Function to append a record to the audit log and return the offset
 static off_t log_append(int fd, Record record){
     off_t offset = lseek(fd, 0, SEEK_END);
 
@@ -34,10 +52,15 @@ static off_t log_append(int fd, Record record){
     unsigned int length = sizeof(record);
 
     // Write record size
-    write(fd, &length, sizeof(length)); 
-     // Write transaction
-    write(fd, &record, sizeof(record));
-
+    if (writeFull(fd, &length, sizeof(length)) == -1) {
+        perror("write");
+        return -1;
+    }
+    // Write transaction
+    if (writeFull(fd, &record, sizeof(record)) == -1) {
+        perror("write");
+        return -1;
+    }
 
     return offset;
 }

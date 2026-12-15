@@ -8,14 +8,6 @@
 
 int main(int argc, char *argv[]) {
     
-    int	fd;
-
-    fd = open("test.txt", O_WRONLY | O_TRUNC | O_CREAT, 0640);
-
-    if (fd == -1)
-		return (1);
-
-    
     if (argc != 5) {
         fprintf(stderr, "usage: %s [audit log name].txt [account ID] [Withdrawl/Deposit] [USD amount]\n", argv[0]);
         return 1;

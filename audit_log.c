@@ -30,6 +30,14 @@ static off_t log_append(int fd, Record record){
         perror("lseek");
         return -1;
     }
+    //unsigned int length = 16;
+    unsigned int length = sizeof(record);
+
+    // Write record size
+    write(fd, &length, sizeof(length)); 
+     // Write transaction
+    write(fd, &record, sizeof(record));
+
 
     return offset;
 }

@@ -1,6 +1,6 @@
 
 auditcompiler: audit_log.c 
-	gcc -Wall -Wextra -pthreads -o audit_log audit_log.c
+	gcc -Wall -Wextra -pthread -o audit_log audit_log.c
 
 milestone3: test_milestone3.sh
 	bash tests/test_milestone3.sh

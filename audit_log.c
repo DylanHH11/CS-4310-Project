@@ -91,7 +91,7 @@ int main(int argc, char *argv[]) {
     } else if (strcmp(argv[3], "Deposit") == 0) {
         transaction.actionType = 2;
     } else {
-        fprintf(stderr, "account action must be a wWthdrawl or Deposit\n");
+        fprintf(stderr, "account action must be a Withdrawl or Deposit\n");
         close(fileDesc);
         return 1;
     }

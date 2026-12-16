@@ -1,4 +1,4 @@
-## CS-4310-Project
+### CS-4310-Project
 # Payment Audit Log — Methodology and Testing
 
 This document follows the order in which we tested the audit log. We first checked basic transaction functionality, found a failed-write bug, fixed it, and tested the fix. We then checked how file offsets behave when file descriptors are opened or shared in different ways.

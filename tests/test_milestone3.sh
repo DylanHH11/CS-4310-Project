@@ -1,6 +1,6 @@
 #!/bin/bash
-
-set -eu
+# Integration tests developed with ChatGPT assistance.
+set -euo pipefail
 
 cd "$(dirname "$0")/.."
 

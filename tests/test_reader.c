@@ -1,3 +1,4 @@
+// Integration tests developed with ChatGPT assistance.
 #include <sys/wait.h>
 #include <assert.h>
 #define main audit_main

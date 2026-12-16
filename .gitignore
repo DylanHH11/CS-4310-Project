@@ -1,0 +1,6 @@
+/audit_log
+/audit_log_broken
+*.o
+*.bin
+/core
+/core.*

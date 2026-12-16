@@ -344,3 +344,28 @@ All three tests matched our predictions. Concurrent write protection was not tes
 
 Note: Terminal paths and spacing were shortened or cleaned up, repeated runs omitted, and the fork compile command typo corrected. Output values are unchanged.
 
+
+## Integrated build and tests
+
+On Linux, use GCC with C11 and GNU Make, Bash, and coreutils (including timeout).
+From the repository root, run `make` to build both versions, then `make test`
+for the combined correctness checks. Individual targets are `make milestone1`,
+`make milestone2`, `make milestone3`, and `make milestone4`. The last target
+only verifies the existing raw-write SIGKILL loop; it does not constitute the
+full three-mode durability experiment. The older test transcripts above are
+historical; their standalone C files are now under `tests/`.
+
+Example: `./audit_log /tmp/new-audit.bin ABC123 Deposit 25.50`, followed by
+`./audit_log --read /tmp/new-audit.bin` or `./audit_log --count /tmp/new-audit.bin`.
+Use a new empty path for the `--concurrent` demonstration. The existing `Loop`
+argument intentionally terminates the process with SIGKILL.
+
+## Code attribution
+
+ChatGPT assisted with the reader, record validation, pipe synchronization,
+concurrent demonstrations, and integration tests. ChatGPT also assisted with
+comparing the three branches, resolving the merge, preserving the original raw
+write loop, correcting the Makefile and adapting the test paths. The merge
+retains main's documentation, milestone-3's implementation and original test
+results, and test-build's six relevant test sources. The unfinished early
+prototype and generated binaries are not included in the integrated tree.

@@ -1,53 +1,38 @@
+# ChatGPT assisted with integrating the original milestone targets.
+CC = gcc
+CPPFLAGS = -D_POSIX_C_SOURCE=200809L
+CFLAGS = -std=c11 -Wall -Wextra -pthread
+.DEFAULT_GOAL := all
 
+.PHONY: all auditcompiler test milestone1 milestone2 milestone3 milestone4 clean \
+        milestone1simpartial milestone1actual milestone1pipetest milestone1fullpipetest
 
-milestone1simpartial: milestone1compile milestone1execute milestone1wc
+all: audit_log audit_log_broken
 
-milestone1actual: milestone1pipe milestone1testpipe
+audit_log: audit_log.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< -o $@
 
-milestone1pipetest: milestone1pipe milestone1testpipe
+audit_log_broken: audit_log_broken.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< -o $@
 
-milestone1fullpipetest: milestone1fullpipe milestone1fullpipeexe
+auditcompiler: audit_log
 
-milestone2: milestone2fork milestone2offset milestone2dup
+milestone1: all
+	bash tests/test_milestone12.sh 1
 
-auditcompiler: audit_log.c 
-	gcc -Wall -Wextra -pthread -o audit_log audit_log.c
+milestone1simpartial milestone1actual milestone1pipetest milestone1fullpipetest: milestone1
 
-milestone1compile: test_short_write.c
-	gcc -Wall -Wextra -pthread -o test_short_write test_short_write.c
+milestone2:
+	bash tests/test_milestone12.sh 2
 
-milestone1execute: test_short_write
-	./test_short_write
+milestone3:
+	bash tests/test_milestone3.sh
 
-milestone1wc: short_test.bin
-	wc -c short_test.bin
-
-milestone1pipe: test_pipe.c
-	gcc -Wall -Wextra -pthread -o test_pipe test_pipe.c
-
-milestone1testpipe: test_pipe
-	./test_pipe
-
-milestone1fullpipe: test_pipe_full.c
-	gcc -Wall -Wextra -pthread -o test_pipe_full test_pipe_full.c
-
-milestone1fullpipeexe: test_pipe_full 
-	./test_pipe_full
-
-milestone2fork: offset_test.c
-	gcc -Wall -Wextra -pthread -o offset_test offset_test.c
-
-milestone2offset: offset_open_test.c
-	gcc -Wall -Wextra -pthread -o offset_open_test offset_open_test.c
-
-milestone2dup: offset_dup_test.c
-	gcc -Wall -Wextra -pthread -o offset_dup_test offset_dup_test.c
-
-milestone3: test_milestone3.sh
-	bash test_milestone3.sh
-
+# This is a raw-write smoke test, not the complete durability benchmark.
 milestone4: audit_log
-	./audit_log test.bin 123456 Deposit 100 Loop
+	bash tests/test_loop.sh
 
+test: milestone1 milestone2 milestone3 milestone4
 
-
+clean:
+	rm -f audit_log audit_log_broken

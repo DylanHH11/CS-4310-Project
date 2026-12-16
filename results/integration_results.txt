@@ -1,0 +1,709 @@
+Cloning into '/home/dhh/cs4310-integration.lgwr4L'...
+Integration checkout: /home/dhh/cs4310-integration.lgwr4L
+Switched to a new branch 'integrate-milestone3'
+Automatic merge went well; stopped before committing as requested
+rm 'Milestone3.zip'
+rm 'Milestones1-2.zip'
+rm 'audit_log'
+rm 'progress.txt'
+rm 'test.bin'
+rm 'transactions.bin'
+=== VERIFYING INTEGRATION ===
+rm -f audit_log audit_log_broken
+gcc -D_POSIX_C_SOURCE=200809L -std=c11 -Wall -Wextra -Werror -pthread audit_log.c -o audit_log
+gcc -D_POSIX_C_SOURCE=200809L -std=c11 -Wall -Wextra -Werror -pthread audit_log_broken.c -o audit_log_broken
+bash tests/test_milestone12.sh 1
+=== MILESTONE 1 ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+--- Broken and fixed /dev/full run 1 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 2 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 3 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 4 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 5 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+Write result: 0
+Write calls: 4
+Pipe capacity: 65536 bytes
+Requested write: 131072 bytes
+Bytes actually written: 65536
+Bytes received: 131072
+Requested bytes: 131072
+Write result: 0
+=== MILESTONE 1 PASSED ===
+bash tests/test_milestone12.sh 2
+=== MILESTONE 2 ===
+open_test.txt: B
+1 open_test.txt
+dup_test.txt: AB
+2 dup_test.txt
+offset_test.txt: AB
+2 offset_test.txt
+=== MILESTONE 2 PASSED ===
+bash tests/test_milestone3.sh
+=== UNIT TESTS ===
+readFull tests passed
+readRecord tests passed
+Reader mutual exclusion test passed
+=== COMPLETE RECORDS ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Complete records: 3
+PASS
+=== EMPTY LOG ===
+PASS
+=== INCOMPLETE PAYLOAD ===
+Incomplete record at offset 40
+PASS
+=== INCOMPLETE HEADER ===
+Incomplete record at offset 40
+PASS
+=== REJECT APPEND TO INCOMPLETE LOG ===
+Audit log contains an incomplete record
+PASS
+=== CONCURRENT PROCESSES ===
+Records during writes: 0
+Final record count: 100
+PASS
+=== ALL MILESTONE 3 TESTS PASSED ===
+bash tests/test_loop.sh
+tests/test_loop.sh: line 8: 49364 Killed                     ./audit_log "$tmp/log.bin" ABC123 Deposit 100 Loop > "$tmp/out" 2> "$tmp/progress"
+SIGKILL exit: 137; surviving complete records: 359; bytes: 7180
+=== RAW-WRITE LOOP SMOKE TEST PASSED (NOT FULL MILESTONE 4) ===
+=== CORRECTNESS REPETITION 2 ===
+bash tests/test_milestone12.sh 1
+=== MILESTONE 1 ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+--- Broken and fixed /dev/full run 1 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 2 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 3 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 4 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 5 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+Write result: 0
+Write calls: 4
+Pipe capacity: 65536 bytes
+Requested write: 131072 bytes
+Bytes actually written: 65536
+Bytes received: 131072
+Requested bytes: 131072
+Write result: 0
+=== MILESTONE 1 PASSED ===
+bash tests/test_milestone12.sh 2
+=== MILESTONE 2 ===
+open_test.txt: B
+1 open_test.txt
+dup_test.txt: AB
+2 dup_test.txt
+offset_test.txt: AB
+2 offset_test.txt
+=== MILESTONE 2 PASSED ===
+bash tests/test_milestone3.sh
+=== UNIT TESTS ===
+readFull tests passed
+readRecord tests passed
+Reader mutual exclusion test passed
+=== COMPLETE RECORDS ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Complete records: 3
+PASS
+=== EMPTY LOG ===
+PASS
+=== INCOMPLETE PAYLOAD ===
+Incomplete record at offset 40
+PASS
+=== INCOMPLETE HEADER ===
+Incomplete record at offset 40
+PASS
+=== REJECT APPEND TO INCOMPLETE LOG ===
+Audit log contains an incomplete record
+PASS
+=== CONCURRENT PROCESSES ===
+Records during writes: 0
+Final record count: 100
+PASS
+=== ALL MILESTONE 3 TESTS PASSED ===
+bash tests/test_loop.sh
+tests/test_loop.sh: line 8: 49511 Killed                     ./audit_log "$tmp/log.bin" ABC123 Deposit 100 Loop > "$tmp/out" 2> "$tmp/progress"
+SIGKILL exit: 137; surviving complete records: 738; bytes: 14760
+=== RAW-WRITE LOOP SMOKE TEST PASSED (NOT FULL MILESTONE 4) ===
+=== CORRECTNESS REPETITION 3 ===
+bash tests/test_milestone12.sh 1
+=== MILESTONE 1 ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+--- Broken and fixed /dev/full run 1 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 2 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 3 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 4 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 5 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+Write result: 0
+Write calls: 4
+Pipe capacity: 65536 bytes
+Requested write: 131072 bytes
+Bytes actually written: 65536
+Bytes received: 131072
+Requested bytes: 131072
+Write result: 0
+=== MILESTONE 1 PASSED ===
+bash tests/test_milestone12.sh 2
+=== MILESTONE 2 ===
+open_test.txt: B
+1 open_test.txt
+dup_test.txt: AB
+2 dup_test.txt
+offset_test.txt: AB
+2 offset_test.txt
+=== MILESTONE 2 PASSED ===
+bash tests/test_milestone3.sh
+=== UNIT TESTS ===
+readFull tests passed
+readRecord tests passed
+Reader mutual exclusion test passed
+=== COMPLETE RECORDS ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Complete records: 3
+PASS
+=== EMPTY LOG ===
+PASS
+=== INCOMPLETE PAYLOAD ===
+Incomplete record at offset 40
+PASS
+=== INCOMPLETE HEADER ===
+Incomplete record at offset 40
+PASS
+=== REJECT APPEND TO INCOMPLETE LOG ===
+Audit log contains an incomplete record
+PASS
+=== CONCURRENT PROCESSES ===
+Records during writes: 0
+Final record count: 100
+PASS
+=== ALL MILESTONE 3 TESTS PASSED ===
+bash tests/test_loop.sh
+tests/test_loop.sh: line 8: 49658 Killed                     ./audit_log "$tmp/log.bin" ABC123 Deposit 100 Loop > "$tmp/out" 2> "$tmp/progress"
+SIGKILL exit: 137; surviving complete records: 975; bytes: 19500
+=== RAW-WRITE LOOP SMOKE TEST PASSED (NOT FULL MILESTONE 4) ===
+=== CORRECTNESS REPETITION 4 ===
+bash tests/test_milestone12.sh 1
+=== MILESTONE 1 ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+--- Broken and fixed /dev/full run 1 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 2 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 3 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 4 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 5 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+Write result: 0
+Write calls: 4
+Pipe capacity: 65536 bytes
+Requested write: 131072 bytes
+Bytes actually written: 65536
+Bytes received: 131072
+Requested bytes: 131072
+Write result: 0
+=== MILESTONE 1 PASSED ===
+bash tests/test_milestone12.sh 2
+=== MILESTONE 2 ===
+open_test.txt: B
+1 open_test.txt
+dup_test.txt: AB
+2 dup_test.txt
+offset_test.txt: AB
+2 offset_test.txt
+=== MILESTONE 2 PASSED ===
+bash tests/test_milestone3.sh
+=== UNIT TESTS ===
+readFull tests passed
+readRecord tests passed
+Reader mutual exclusion test passed
+=== COMPLETE RECORDS ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Complete records: 3
+PASS
+=== EMPTY LOG ===
+PASS
+=== INCOMPLETE PAYLOAD ===
+Incomplete record at offset 40
+PASS
+=== INCOMPLETE HEADER ===
+Incomplete record at offset 40
+PASS
+=== REJECT APPEND TO INCOMPLETE LOG ===
+Audit log contains an incomplete record
+PASS
+=== CONCURRENT PROCESSES ===
+Records during writes: 1
+Final record count: 100
+PASS
+=== ALL MILESTONE 3 TESTS PASSED ===
+bash tests/test_loop.sh
+tests/test_loop.sh: line 8: 49803 Killed                     ./audit_log "$tmp/log.bin" ABC123 Deposit 100 Loop > "$tmp/out" 2> "$tmp/progress"
+SIGKILL exit: 137; surviving complete records: 689; bytes: 13780
+=== RAW-WRITE LOOP SMOKE TEST PASSED (NOT FULL MILESTONE 4) ===
+=== CORRECTNESS REPETITION 5 ===
+bash tests/test_milestone12.sh 1
+=== MILESTONE 1 ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+--- Broken and fixed /dev/full run 1 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 2 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 3 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 4 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+--- Broken and fixed /dev/full run 5 ---
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $100.00
+Record Offset: 0
+write: No space left on device
+Write result: 0
+Write calls: 4
+Pipe capacity: 65536 bytes
+Requested write: 131072 bytes
+Bytes actually written: 65536
+Bytes received: 131072
+Requested bytes: 131072
+Write result: 0
+=== MILESTONE 1 PASSED ===
+bash tests/test_milestone12.sh 2
+=== MILESTONE 2 ===
+open_test.txt: B
+1 open_test.txt
+dup_test.txt: AB
+2 dup_test.txt
+offset_test.txt: AB
+2 offset_test.txt
+=== MILESTONE 2 PASSED ===
+bash tests/test_milestone3.sh
+=== UNIT TESTS ===
+readFull tests passed
+readRecord tests passed
+Reader mutual exclusion test passed
+=== COMPLETE RECORDS ===
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Audit Log: 3
+Account ID: ABC123
+Action Type: Deposit
+Dollar Amount: $25.50
+Record Offset: 0
+Audit Log: 3
+Account ID: ABC456
+Action Type: Withdrawl
+Dollar Amount: $10.00
+Record Offset: 20
+Audit Log: 3
+Account ID: ABC789
+Action Type: Deposit
+Dollar Amount: $50.00
+Record Offset: 40
+Complete records: 3
+PASS
+=== EMPTY LOG ===
+PASS
+=== INCOMPLETE PAYLOAD ===
+Incomplete record at offset 40
+PASS
+=== INCOMPLETE HEADER ===
+Incomplete record at offset 40
+PASS
+=== REJECT APPEND TO INCOMPLETE LOG ===
+Audit log contains an incomplete record
+PASS
+=== CONCURRENT PROCESSES ===
+Records during writes: 0
+Final record count: 100
+PASS
+=== ALL MILESTONE 3 TESTS PASSED ===
+bash tests/test_loop.sh
+tests/test_loop.sh: line 8: 49982 Killed                     ./audit_log "$tmp/log.bin" ABC123 Deposit 100 Loop > "$tmp/out" 2> "$tmp/progress"
+SIGKILL exit: 137; surviving complete records: 589; bytes: 11780
+=== RAW-WRITE LOOP SMOKE TEST PASSED (NOT FULL MILESTONE 4) ===
+=== STAGED MERGE CONTENTS ===
+A  .gitignore
+M  Makefile
+D  Milestone3.zip
+D  Milestones1-2.zip
+M  README.md
+D  audit_log
+M  audit_log.c
+A  audit_log_broken.c
+D  progress.txt
+A  results/milestone3_tests.txt
+D  test.bin
+A  tests/offset_dup_test.c
+A  tests/offset_open_test.c
+A  tests/offset_test.c
+A  tests/test_loop.sh
+A  tests/test_milestone12.sh
+A  tests/test_milestone3.sh
+A  tests/test_pipe.c
+A  tests/test_pipe_full.c
+A  tests/test_reader.c
+A  tests/test_short_write.c
+D  transactions.bin
+ .gitignore                   |   6 +
+ Makefile                     |  65 +++-----
+ Milestone3.zip               | Bin 2269 -> 0 bytes
+ Milestones1-2.zip            | Bin 3666 -> 0 bytes
+ README.md                    |  25 +++
+ audit_log                    | Bin 34216 -> 0 bytes
+ audit_log.c                  | 360 +++++++++++++++++++++++++++++++++++++++----
+ audit_log_broken.c           |  88 +++++++++++
+ progress.txt                 |   1 -
+ results/milestone3_tests.txt |  53 +++++++
+ test.bin                     | Bin 17380 -> 0 bytes
+ tests/offset_dup_test.c      |  18 +++
+ tests/offset_open_test.c     |  18 +++
+ tests/offset_test.c          |  28 ++++
+ tests/test_loop.sh           |  15 ++
+ tests/test_milestone12.sh    |  56 +++++++
+ tests/test_milestone3.sh     |  93 +++++++++++
+ tests/test_pipe.c            |  38 +++++
+ tests/test_pipe_full.c       |  51 ++++++
+ tests/test_reader.c          | 126 +++++++++++++++
+ tests/test_short_write.c     |  41 +++++
+ transactions.bin             | Bin 12 -> 0 bytes
+ 22 files changed, 1012 insertions(+), 70 deletions(-)
+=== MERGE PARENTS ===
+7513aa74cefa8aa72801956f45a161e51f01ada3
+1f635ad897b7751501f368daded73c0c0e4ad53f
+ALL TESTS PASSED. Merge is staged, not committed or pushed.
+Review and commit in: /home/dhh/cs4310-integration.lgwr4L

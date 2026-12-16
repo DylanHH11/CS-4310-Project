@@ -20,7 +20,7 @@ static void printResults(int audFD, const char *accID, int withDepo, float USD, 
     else {
         actionType = "Deposit";
     }
-    printf("Audit Log: %d\nAccount ID: %s\nAction Type: %s\nDollar Amount: $%.2f\nRecord Offset: %lld\n", audFD, accID, actionType, USD, (long long)offset);
+    printf("\nAudit Log: %d\nAccount ID: %s\nAction Type: %s\nDollar Amount: $%.2f\nRecord Offset: %lld\n", audFD, accID, actionType, USD, (long long)offset);
 }
 
 // Function to write all bytes to a file descriptor
@@ -66,8 +66,12 @@ static off_t log_append(int fd, Record record){
 }
 
 int main(int argc, char *argv[]) {
-    if (argc != 5) {
-        fprintf(stderr, "usage: %s [audit log name].txt [account ID] [Withdrawl/Deposit] [USD amount]\n", argv[0]);
+    int loop = 0;
+
+    if (argc == 6 && strcmp(argv[5], "Loop") == 0) {
+        loop = 1;
+    } else if (argc != 5) {
+        fprintf(stderr, "usage: %s [log name] [account ID] [Withdrawl/Deposit] [USD amount] [Loop]\n", argv[0]);
         return 1;
     }
 
@@ -97,11 +101,22 @@ int main(int argc, char *argv[]) {
     }
 
     transaction.USD = atof(argv[4]);
-    off_t offset = log_append(fileDesc, transaction);
+    off_t offset = -1;
+    
+    int count;
+    if (loop) count = 1000;
+    else count = 1;
 
-    if (offset == -1) {
-        close(fileDesc);
-        return 1;
+    for (int i = 0; i < count; i++) {
+        offset = log_append(fileDesc, transaction);
+        if (offset == -1) {
+            close(fileDesc);
+            return 1;
+        }
+        if (loop) {
+            fprintf(stderr, "%d ", i + 1);
+            usleep(1000);
+        }
     }
 
     printResults(fileDesc, transaction.accID, transaction.actionType, transaction.USD, offset);

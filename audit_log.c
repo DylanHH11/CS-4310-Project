@@ -5,13 +5,14 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <pthread.h>
-#include <errno.h>
 
 typedef struct {
     char accID[7];
     int actionType; // 1 for Withdrawl, 2 for Deposit
     float USD;
 } Record;
+//Pipe used for mutual exclusion
+static int logPipe[2] = {-1, -1};
 
 static void printResults(int audFD, const char *accID, int withDepo, float USD, off_t offset) {
     const char *actionType;
@@ -91,13 +92,38 @@ static int readRecord(int fd, Record *record) {
 
     return 1;
 }
-//Read a record at a specific offset
-static int readRecordAt(int fd, off_t offset, Record *record) {
-    if (lseek(fd, offset, SEEK_SET) == -1) {
+//Acquire the pipe token
+static int lockLog(void) {
+    if (logPipe[0] == -1) {
+        return 0;
+    }
+    char token;
+    if (readFull(logPipe[0], &token, 1) != 1) {
         return -1;
     }
-
-    return readRecord(fd, record);
+    return 0;
+}
+//Return the pipe token
+static int unlockLog(void) {
+    if (logPipe[1] == -1) {
+        return 0;
+    }
+    char token = 1;
+    return writeFull(logPipe[1], &token, 1);
+}
+//Read a record at a specific offset
+static int readRecordAt(int fd, off_t offset, Record *record) {
+    if (lockLog() == -1) {
+        return -1;
+    }
+    int result = -1;
+    if (lseek(fd, offset, SEEK_SET) != -1) {
+        result = readRecord(fd, record);
+    }
+    if (unlockLog() == -1) {
+        return -1;
+    }
+    return result;
 }
 //Read all complete transactions in the audit log
 static int log_read(int fd, int showRecords) {
@@ -131,33 +157,39 @@ static int log_read(int fd, int showRecords) {
     return count;
 }
 
-// Function to append a record to the audit log and return the offset
-static off_t log_append(int fd, Record record){
+//Append a record using mutual exclusion and return its offset
+off_t log_append(int fd, Record record) {
+    if (lockLog() == -1) {
+        return -1;
+    }
+
     off_t offset = lseek(fd, 0, SEEK_END);
+    unsigned int length = sizeof(record);
 
     if (offset == -1) {
         perror("lseek");
-        return -1;
     }
-    // Check for incomplete trailing record
-    if (offset % (sizeof(unsigned int) + sizeof(Record)) != 0) {
+
+    else if (offset % (sizeof(length) + sizeof(record)) != 0) {
         fprintf(stderr, "Audit log contains an incomplete record\n");
-        return -1;
-    }
-    //unsigned int length = 16;
-    unsigned int length = sizeof(record);
-
-    // Write record size
-    if (writeFull(fd, &length, sizeof(length)) == -1) {
-        perror("write");
-        return -1;
-    }
-    // Write transaction
-    if (writeFull(fd, &record, sizeof(record)) == -1) {
-        perror("write");
-        return -1;
+        offset = -1;
     }
 
+    //Write record size
+    else if (writeFull(fd, &length, sizeof(length)) == -1) {
+        perror("write");
+        offset = -1;
+    }
+
+    //Write transaction
+    else if (writeFull(fd, &record, sizeof(record)) == -1) {
+        perror("write");
+        offset = -1;
+    }
+
+    if (unlockLog() == -1) {
+        return -1;
+    }
     return offset;
 }
 

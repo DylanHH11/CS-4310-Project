@@ -91,7 +91,45 @@ static int readRecord(int fd, Record *record) {
 
     return 1;
 }
+//Read a record at a specific offset
+static int readRecordAt(int fd, off_t offset, Record *record) {
+    if (lseek(fd, offset, SEEK_SET) == -1) {
+        return -1;
+    }
 
+    return readRecord(fd, record);
+}
+//Read all complete transactions in the audit log
+static int log_read(int fd, int showRecords) {
+    off_t offset = 0;
+    int count = 0;
+
+    while (1) {
+        Record record;
+        int result = readRecordAt(fd, offset, &record);
+        if (result == 0) {
+            break;
+        }
+
+        if (result == -2) {
+            fprintf(stderr, "Incomplete record at offset %lld\n", (long long)offset);
+            break;
+        }
+
+        if (result == -1) {
+            fprintf(stderr, "Error reading record\n");
+            return -1;
+        }
+
+        if (showRecords) {
+            record.accID[6] = '\0';
+            printResults(fd, record.accID, record.actionType, record.USD, offset);
+        }
+        count++;
+        offset += sizeof(unsigned int) + sizeof(Record);
+    }
+    return count;
+}
 
 // Function to append a record to the audit log and return the offset
 static off_t log_append(int fd, Record record){
@@ -119,6 +157,30 @@ static off_t log_append(int fd, Record record){
 }
 
 int main(int argc, char *argv[]) {
+    //Read or count records
+    if (argc == 3 &&
+        (strcmp(argv[1], "--read") == 0 || strcmp(argv[1], "--count") == 0)) {
+        int fileDesc = open(argv[2], O_RDONLY);
+    if (fileDesc == -1) {
+        perror("open");
+        return 1;
+    }
+
+    int showRecords = strcmp(argv[1], "--read") == 0;
+    int count = log_read(fileDesc, showRecords);
+    close(fileDesc);
+    if (count == -1) {
+        return 1;
+    }
+
+    if (showRecords) {
+        printf("Complete records: %d\n", count);
+    } else {
+        printf("%d\n", count);
+    }
+    return 0;
+        }
+
     if (argc != 5) {
         fprintf(stderr, "usage: %s [audit log name].txt [account ID] [Withdrawl/Deposit] [USD amount]\n", argv[0]);
         return 1;

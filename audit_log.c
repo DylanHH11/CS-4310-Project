@@ -49,12 +49,47 @@ static ssize_t readFull(int fd, void *buffer, size_t size) {
         if (bytesRead == -1) {
             return -1;
         }
+
         if (bytesRead == 0) {
             break;
         }
         total += bytesRead;
     }
     return (ssize_t)total;
+}
+//Read transaction
+static int readRecord(int fd, Record *record) {
+    unsigned int length;
+    //Read record length
+    ssize_t bytesRead = readFull(fd, &length, sizeof(length));
+    if (bytesRead == 0) {
+        return 0;
+    }
+
+    if (bytesRead == -1) {
+        return -1;
+    }
+
+    if (bytesRead != (ssize_t)sizeof(length)) {
+        return -2;
+    }
+    //Verify record length
+    if (length != sizeof(Record)) {
+        return -1;
+    }
+
+    //Read transaction
+    bytesRead = readFull(fd, record, length);
+
+    if (bytesRead == -1) {
+        return -1;
+    }
+
+    if (bytesRead != (ssize_t)length) {
+        return -2;
+    }
+
+    return 1;
 }
 
 

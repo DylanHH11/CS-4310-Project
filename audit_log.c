@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <pthread.h>
+#include <errno.h>
 
 typedef struct {
     char accID[7];
@@ -39,6 +40,23 @@ static int writeFull(int fd, const void *buffer, size_t size) {
 
     return 0;
 }
+
+//Read to requested number of bytes
+static ssize_t readFull(int fd, void *buffer, size_t size) {
+    size_t total = 0;
+    while (total < size) {
+        ssize_t bytesRead = read( fd, (char *)buffer + total, size - total );
+        if (bytesRead == -1) {
+            return -1;
+        }
+        if (bytesRead == 0) {
+            break;
+        }
+        total += bytesRead;
+    }
+    return (ssize_t)total;
+}
+
 
 // Function to append a record to the audit log and return the offset
 static off_t log_append(int fd, Record record){

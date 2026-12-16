@@ -1,3 +1,4 @@
+#include <sys/wait.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -193,7 +194,143 @@ off_t log_append(int fd, Record record) {
     return offset;
 }
 
+//Append 50 transactions from one writer process
+static int writerProcess(const char *filename, int writerID) {
+    int fd = open(filename, O_WRONLY | O_APPEND);
+    if (fd == -1) {
+        perror("open");
+        return 1;
+    }
+
+    for (int i = 0; i < 50; i++) {
+        Record record = {"ABC000", 2, 1.00};
+        //Generate a different account ID for each transaction
+        record.accID[0] = 'A' + writerID;
+        record.accID[4] = '0' + i / 10;
+        record.accID[5] = '0' + i % 10;
+
+        if (log_append(fd, record) == -1) {
+            close(fd);
+            return 1;
+        }
+
+        //Give the reader an opportunity to run during the demo
+        if (i == 0) {
+            sleep(1);
+        }
+    }
+
+    close(fd);
+    return 0;
+}
+//Run two writer processes and one reader
+static int runConcurrent(const char *filename) {
+    int fd = open(filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
+
+    if (fd == -1) {
+        perror("open");
+        return 1;
+    }
+
+    //Require an empty log for the demonstration
+    if (lseek(fd, 0, SEEK_END) != 0) {
+        fprintf(stderr, "Use an empty audit log for this test\n");
+        close(fd);
+        return 1;
+    }
+
+    close(fd);
+
+    //Initialize shared pipe
+    if (pipe(logPipe) == -1) {
+        perror("pipe");
+        return 1;
+    }
+
+    //Initialize with one available token
+    char token = 1;
+
+    if (writeFull(logPipe[1], &token, 1) == -1) {
+        close(logPipe[0]);
+        close(logPipe[1]);
+        return 1;
+    }
+
+    pid_t writers[2];
+    int started = 0;
+    int failed = 0;
+
+    // Create two writer processes
+    for (int i = 0; i < 2; i++) {
+        pid_t pid = fork();
+
+        if (pid == -1) {
+            perror("fork");
+            failed = 1;
+            break;
+        }
+
+        if (pid == 0) {
+            _exit(writerProcess(filename, i));
+        }
+
+        writers[started] = pid;
+        started++;
+    }
+
+    //Parent reads while writer processes are running
+    fd = open(filename, O_RDONLY);
+
+    if (fd == -1) {
+        perror("open");
+        failed = 1;
+    } else {
+        int count = log_read(fd, 0);
+
+        if (count == -1) {
+            failed = 1;
+        } else {
+            printf("Records during writes: %d\n", count);
+        }
+    }
+
+    //Wait for both writers to finish
+    for (int i = 0; i < started; i++) {
+        int status;
+
+        if (waitpid(writers[i], &status, 0) == -1) {
+            failed = 1;
+        } else if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+            failed = 1;
+        }
+    }
+
+    //Read completed log
+    if (fd != -1) {
+        int count = log_read(fd, 0);
+
+        printf("Final record count: %d\n", count);
+
+        if (count != 100) {
+            failed = 1;
+        }
+
+        close(fd);
+    }
+
+    close(logPipe[0]);
+    close(logPipe[1]);
+    logPipe[0] = -1;
+    logPipe[1] = -1;
+
+    return failed;
+}
+
 int main(int argc, char *argv[]) {
+    //Run concurrent reader and writers
+    if (argc == 3 && strcmp(argv[1], "--concurrent") == 0) {
+        return runConcurrent(argv[2]);
+    }
     //Read or count records
     if (argc == 3 &&
         (strcmp(argv[1], "--read") == 0 || strcmp(argv[1], "--count") == 0)) {
@@ -219,7 +356,13 @@ int main(int argc, char *argv[]) {
         }
 
     if (argc != 5) {
-        fprintf(stderr, "usage: %s [audit log name].txt [account ID] [Withdrawl/Deposit] [USD amount]\n", argv[0]);
+        fprintf(stderr,
+                "Usage:\n"
+                "%s <file> <account ID> <Withdrawl/Deposit> <amount>\n"
+                "%s --read <file>\n"
+                "%s --count <file>\n"
+                "%s --concurrent <file>\n",
+                argv[0], argv[0], argv[0], argv[0]);
         return 1;
     }
 

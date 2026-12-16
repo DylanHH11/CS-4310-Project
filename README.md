@@ -1,3 +1,83 @@
+# Payment Audit Log - CS 4310
+
+## Project Description
+
+A payment audit log implemented in C11 on Linux, demonstrating
+partial writes, shared file offsets, concurrent process synchronization,
+incomplete record detection, and preliminary durability testing.
+
+## Prerequisites
+
+- Linux (x86-64 tested)
+- GCC with C11 support (tested with GCC 16.2.1)
+- GNU Make (tested with 4.4.1)
+- Bash
+- GNU Coreutils
+- awk and grep
+- Git
+
+## Build
+
+    git clone https://github.com/DylanHH11/CS-4310-Project.git
+    cd CS-4310-Project
+    make
+
+This builds both the corrected and broken implementations.
+
+## Run
+
+    DEMO=$(mktemp -d)
+    ./audit_log "$DEMO/log.bin" ABC123 Deposit 25.50
+    ./audit_log "$DEMO/log.bin" ABC456 Withdrawl 10.00
+    ./audit_log --read "$DEMO/log.bin"
+    ./audit_log --count "$DEMO/log.bin"
+    ./audit_log --concurrent "$DEMO/concurrent.bin"
+
+## Reproduce the Paper's Results
+
+Run all available tests:
+
+    make test
+
+Run individual experiments:
+
+    make milestone1
+    make milestone2
+    make milestone3
+    make milestone4
+
+Repeat the correctness experiments five times:
+
+    for i in {1..5}; do
+        make milestone1 milestone2 milestone3 || exit 1
+    done
+
+Repeat the preliminary durability experiment:
+
+    for i in {1..5}; do
+        make milestone4 || exit 1
+    done
+
+The messages "No space left on device" and "Killed" are intentional
+parts of the tests.
+
+The complete three-mode durability comparison and throughput
+evaluation were not completed.
+
+Recorded experimental results are available under results/.
+
+Remove compiled executables:
+
+    make clean
+
+---
+
+## Original Methodology and Development Results
+
+The following historical transcripts document the original development
+process. Standalone test source files have since been moved into tests/.
+Use the Makefile commands above to reproduce the integrated experiments.
+
 # CS-4310-Project: "Applications of Operating System Architecture and  Management: Payment Auditing Log Operations on Financial Systems"
 ## Payment Audit Log — Methodology and Testing
 

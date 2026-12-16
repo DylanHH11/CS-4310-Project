@@ -139,6 +139,11 @@ static off_t log_append(int fd, Record record){
         perror("lseek");
         return -1;
     }
+    // Check for incomplete trailing record
+    if (offset % (sizeof(unsigned int) + sizeof(Record)) != 0) {
+        fprintf(stderr, "Audit log contains an incomplete record\n");
+        return -1;
+    }
     //unsigned int length = 16;
     unsigned int length = sizeof(record);
 

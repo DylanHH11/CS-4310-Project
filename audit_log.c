@@ -5,6 +5,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <pthread.h>
+#include <signal.h>
+#include <time.h>
 
 typedef struct {
     char accID[7];
@@ -104,6 +106,8 @@ int main(int argc, char *argv[]) {
     off_t offset = -1;
     
     int count;
+    srand(time(NULL));
+    int randNum = (rand() % 1000) + 1;
     if (loop) count = 1000;
     else count = 1;
 
@@ -114,6 +118,10 @@ int main(int argc, char *argv[]) {
             return 1;
         }
         if (loop) {
+            if (i == randNum) {
+                printf("\n");
+                raise(SIGKILL);
+            }
             fprintf(stderr, "%d ", i + 1);
             usleep(1000);
         }

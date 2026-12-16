@@ -194,6 +194,7 @@ off_t log_append(int fd, Record record) {
     return offset;
 }
 
+// Concurrent testing function developed with ChatGPT assistance
 //Append 50 transactions from one writer process
 static int writerProcess(const char *filename, int writerID) {
     int fd = open(filename, O_WRONLY | O_APPEND);
@@ -223,6 +224,7 @@ static int writerProcess(const char *filename, int writerID) {
     close(fd);
     return 0;
 }
+// Concurrent testing and demonstration developed with ChatGPT assistance
 //Run two writer processes and one reader
 static int runConcurrent(const char *filename) {
     int fd = open(filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
